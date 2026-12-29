@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.id }} — Review — UPI Auto-Verify{% endblock %}
+
+{% block content %}
+<div class="card card-md">
+  <a href="{{ url_for('review.payments') }}" class="link">← Back to Payments</a>
+  <div class="header-row" style="margin-top:0.75rem;">
+    <h1 style="margin:0;">Order {{ order.id }}</h1>
+    <span class="badge badge-{{ order.status|lower }}">{{ order.status }}</span>
+  </div>
+
+  <table class="table">
+    <tbody>
+      <tr><th>Reference</th><td>{{ order.reference_id }}</td></tr>
+      <tr><th>Payer</th><td>{{ order.payer_name }} {% if order.payer_contact %}({{ order.payer_contact }}){% endif %}</td></tr>
+      <tr><th>Base / Unique Amount</th><td>₹{{ order.base_amount }} / <strong>₹{{ order.unique_amount }}</strong></td></tr>
+      <tr><th>UTR</th><td class="mono">{{ order.utr or '—' }}</td></tr>
+      <tr><th>Receipt</th><td>{{ order.receipt_number or '—' }}</td></tr>
+      <tr><th>Expires At</th><td>{{ order.expires_at }}</td></tr>
+      <tr><th>Notes</th><td>{{ order.failure_reason or '—' }}</td></tr>
+      <tr><th>Reviewed By</th><td>{{ order.reviewed_by or '—' }}</td></tr>
+    </tbody>
+  </table>
+
+  {% if order.status == 'LATE_PAID' %}
+    <div class="btn-row" style="margin:1rem 0;">
+      <form method="POST" action="{{ url_for('review.approve', order_id=order.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn-approve">Approve Late Payment</button>
+      </form>
+      <form method="POST" action="{{ url_for('review.reject', order_id=order.id) }}" class="inline-form" style="flex:1;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="text" name="reason" placeholder="Rejection reason (optional)">
+        <button type="submit" class="btn btn-danger">Reject</button>
+      </form>
+    </div>
+  {% endif %}
+
+  <h2>Audit Log</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Time (UTC)</th><th>Action</th><th>Actor</th><th>Details</th></tr></thead>
+      <tbody>
+        {% for log in audit_logs %}
+        <tr>
+          <td class="nowrap"><small>{{ log.created_at[:19].replace('T', ' ') }}</small></td>
+          <td><strong>{{ log.action }}</strong></td>
+          <td>{{ log.actor }}</td>
+          <td class="mono"><small>{{ log.metadata }}</small></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="center muted">No audit logs.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
