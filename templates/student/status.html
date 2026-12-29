@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Payment Status — {{ order.id }} — VidyaSetu{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='upi.css') }}">
+<div id="upi-payment-tracker"
+     class="upi-card"
+     style="text-align:center;"
+     data-status-url="{% if order.status == 'PENDING' %}{{ url_for('upi_student.status_json', order_id=order.id) }}{% endif %}"
+     data-receipt-url="{{ url_for('upi_student.receipt', order_id=order.id) }}">
+  <h1 style="margin-top:0;font-size:1.35rem;">Payment Status</h1>
+  <p>{% set status = order.status %}{% include "partials/badge.html" %}</p>
+  <p style="color:#475569;">Order <strong>{{ order.id }}</strong> · ₹{{ order.unique_amount }}</p>
+
+  {% if order.status == 'PAID' %}
+    <a class="upi-btn upi-btn--primary" href="{{ url_for('upi_student.receipt', order_id=order.id) }}">View Receipt</a>
+  {% elif order.status == 'PENDING' %}
+    <p style="color:#64748b;">Waiting for bank/FamPay credit alert…</p>
+    <a class="upi-btn upi-btn--dark" href="{{ url_for('upi_student.pay_page', order_id=order.id) }}">Back to QR</a>
+    <script src="{{ url_for('static', filename='upi.js') }}"></script>
+  {% elif order.status == 'LATE_PAID' %}
+    <p style="color:#78350f;">Payment received after expiry (UTR: <strong>{{ order.utr }}</strong>). Pending admin review.</p>
+  {% else %}
+    <p style="color:#7f1d1d;">{{ order.failure_reason or 'Order expired or rejected.' }}</p>
+  {% endif %}
+</div>
+{% endblock %}

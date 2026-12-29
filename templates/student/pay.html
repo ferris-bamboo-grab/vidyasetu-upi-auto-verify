@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Pay ₹{{ order.unique_amount }} via UPI — VidyaSetu{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='upi.css') }}">
+<div id="upi-payment-tracker"
+     class="upi-card"
+     style="text-align:center;"
+     data-expires-at="{{ order.expires_at }}"
+     data-status-url="{{ url_for('upi_student.status_json', order_id=order.id) }}"
+     data-receipt-url="{{ url_for('upi_student.receipt', order_id=order.id) }}">
+  <h1 style="margin:0 0 0.25rem;font-size:1.35rem;">Pay Fee via UPI</h1>
+  <p style="margin:0 0 1rem;color:#475569;font-size:0.9rem;">
+    Order <strong>{{ order.id }}</strong> · Invoice <strong>{{ order.invoice_id }}</strong>
+  </p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="upi-alert upi-alert--{{ category }}" style="text-align:left;">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if order.status == 'PENDING' %}
+    {% include "partials/qrcard.html" %}
+
+    <hr style="border:none;border-top:1px solid #e2e8f0;margin:1.25rem 0;">
+
+    <form method="POST" action="{{ url_for('upi_student.submit_utr', order_id=order.id) }}" style="text-align:left;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="utr" style="display:block;font-size:0.9rem;font-weight:600;margin-bottom:6px;">
+        Already paid? Optional UTR / Reference No.
+      </label>
+      <div style="display:flex;gap:8px;">
+        <input id="utr" name="utr" type="text" class="upi-input" placeholder="12-digit UTR number"
+               required pattern="[A-Za-z0-9]{10,22}">
+        <button type="submit" class="upi-btn upi-btn--dark">Verify</button>
+      </div>
+    </form>
+
+    <script src="{{ url_for('static', filename='upi.js') }}"></script>
+  {% else %}
+    <p>{% set status = order.status %}{% include "partials/badge.html" %}</p>
+    <p style="color:#475569;">
+      {% if order.status == 'LATE_PAID' %}
+        Your payment arrived after expiry and is queued for admin review.
+      {% else %}
+        This payment order is no longer active. Please start a new Pay Now order from your fees page.
+      {% endif %}
+    </p>
+    <a class="upi-btn upi-btn--dark" href="{{ url_for('upi_student.payment_status', order_id=order.id) }}">
+      View Payment Status
+    </a>
+  {% endif %}
+</div>
+{% endblock %}
