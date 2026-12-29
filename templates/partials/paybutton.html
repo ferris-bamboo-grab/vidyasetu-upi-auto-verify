@@ -1,0 +1,8 @@
+{# Include inside your existing Student Fees table row.
+   Automatically hidden when Admin toggles UPI OFF. #}
+{% if upi_auto_verify_enabled and not invoice.is_paid %}
+  <form method="POST" action="{{ url_for('upi_student.pay_now', invoice_id=invoice.id) }}" style="display:inline;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token if csrf_token is string else csrf_token() }}">
+    <button type="submit" class="upi-btn upi-btn--primary">Pay Now via UPI</button>
+  </form>
+{% endif %}

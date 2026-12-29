@@ -1,0 +1,19 @@
+<div class="upi-amount-box">
+  <div style="font-size:0.82rem;color:#0f766e;font-weight:700;">PAY EXACT AMOUNT</div>
+  <div class="upi-amount-value">₹{{ order.unique_amount }}</div>
+  <div style="font-size:0.82rem;color:#475569;">
+    Base fee ₹{{ order.base_amount }} · Do not change the paise amount
+  </div>
+</div>
+
+<div class="upi-qr-wrap">
+  <img class="upi-qr-img"
+       src="{{ url_for('upi_student.qr_png', order_id=order.id) }}"
+       alt="UPI QR Code for ₹{{ order.unique_amount }}">
+</div>
+
+<p id="upi-countdown" class="upi-countdown">Expires in 15:00</p>
+
+<a class="upi-btn upi-btn--primary upi-btn--block" href="{{ order.upi_uri }}">
+  Open UPI App to Pay ₹{{ order.unique_amount }}
+</a>
