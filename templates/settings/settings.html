@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Settings — UPI Auto-Verify{% endblock %}
+
+{% block content %}
+<div class="card card-md">
+  <h1>UPI &amp; Gmail IMAP Settings</h1>
+  <form method="POST" action="{{ url_for('settings.index') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="toggle-box">
+      <label>
+        <input type="checkbox" name="is_enabled" {% if setting.is_enabled %}checked{% endif %}>
+        Enable UPI Payments &amp; Auto-Verification
+      </label>
+    </div>
+
+    <div class="field">
+      <label for="upi_id">UPI ID (VPA)</label>
+      <input id="upi_id" name="upi_id" type="text" value="{{ setting.upi_id }}" placeholder="merchant@okaxis">
+    </div>
+
+    <div class="field">
+      <label for="payee_name">Payee Name</label>
+      <input id="payee_name" name="payee_name" type="text" value="{{ setting.payee_name }}" placeholder="My Organization">
+    </div>
+
+    <div class="field">
+      <label for="imap_email">Gmail IMAP Email</label>
+      <input id="imap_email" name="imap_email" type="email" value="{{ setting.imap_email }}" placeholder="alerts@gmail.com">
+    </div>
+
+    <div class="field">
+      <label for="imap_app_password">Gmail App Password (Encrypted at Rest)</label>
+      <input id="imap_app_password" name="imap_app_password" type="password" autocomplete="new-password"
+             placeholder="{% if setting.has_app_password %}•••••••••••••••• (saved — leave blank to keep){% else %}Enter 16-character Gmail App Password{% endif %}">
+      <small class="muted">Never shown in plain text. Status: <strong>{% if setting.has_app_password %}Encrypted &amp; saved{% else %}Not set{% endif %}</strong></small>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Settings</button>
+  </form>
+
+  <hr class="sep">
+  <form method="POST" action="{{ url_for('settings.test_imap') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="btn btn-dark">Test Gmail IMAP Connection</button>
+  </form>
+</div>
+{% endblock %}
