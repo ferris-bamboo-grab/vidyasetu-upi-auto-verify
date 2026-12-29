@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.id }} — Admin — VidyaSetu{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='upi.css') }}">
+<div class="upi-card" style="max-width:760px;">
+  <a href="{{ url_for('upi_admin.payments') }}" style="color:#0f766e;text-decoration:none;font-weight:600;">← Back to Payments</a>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:0.75rem 0 1rem;">
+    <h1 style="margin:0;font-size:1.35rem;">Order {{ order.id }}</h1>
+    {% set status = order.status %}{% include "partials/badge.html" %}
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="upi-alert upi-alert--{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="upi-table-wrap" style="margin-bottom:1rem;">
+    <table class="upi-table">
+      <tbody>
+        <tr><th>Invoice</th><td>{{ order.invoice_id }}</td></tr>
+        <tr><th>Student</th><td>{{ order.student_name }} ({{ order.student_id }})</td></tr>
+        <tr><th>Base / Unique Amount</th><td>₹{{ order.base_amount }} / <strong>₹{{ order.unique_amount }}</strong></td></tr>
+        <tr><th>UTR</th><td style="font-family:monospace;">{{ order.utr or '—' }}</td></tr>
+        <tr><th>Receipt</th><td>{{ order.receipt_number or '—' }}</td></tr>
+        <tr><th>Expires At</th><td>{{ order.expires_at }}</td></tr>
+        <tr><th>Notes / Failure Reason</th><td>{{ order.failure_reason or '—' }}</td></tr>
+        <tr><th>Reviewed By</th><td>{{ order.reviewed_by or '—' }} {% if order.reviewed_at %}({{ order.reviewed_at }}){% endif %}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  {% if order.status == 'LATE_PAID' %}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.5rem;">
+      <form method="POST" action="{{ url_for('upi_admin.approve_payment', order_id=order.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="upi-btn upi-btn--approve">Approve &amp; Mark Invoice Paid</button>
+      </form>
+      <form method="POST" action="{{ url_for('upi_admin.reject_payment', order_id=order.id) }}" style="display:flex;gap:6px;flex:1;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="text" name="reason" class="upi-input" placeholder="Rejection reason (optional)">
+        <button type="submit" class="upi-btn upi-btn--danger">Reject</button>
+      </form>
+    </div>
+  {% endif %}
+
+  <h2 style="font-size:1.1rem;margin-bottom:0.5rem;">Audit Log</h2>
+  <div class="upi-table-wrap">
+    <table class="upi-table">
+      <thead><tr><th>Time (UTC)</th><th>Action</th><th>Actor</th><th>Details</th></tr></thead>
+      <tbody>
+        {% for log in audit_logs %}
+        <tr>
+          <td style="white-space:nowrap;"><small>{{ log.created_at[:19].replace('T', ' ') }}</small></td>
+          <td><strong>{{ log.action }}</strong></td>
+          <td>{{ log.actor_type }}:{{ log.actor_id }}</td>
+          <td><small style="font-family:monospace;">{{ log.metadata }}</small></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" style="text-align:center;color:#64748b;">No audit events recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

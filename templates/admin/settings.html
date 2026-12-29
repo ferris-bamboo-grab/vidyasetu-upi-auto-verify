@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}UPI Auto-Verify Settings — VidyaSetu{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='upi.css') }}">
+<div class="upi-card" style="max-width:660px;">
+  <h1 style="margin-top:0;font-size:1.5rem;">UPI Auto-Verify Settings</h1>
+  <p style="color:#475569;font-size:0.95rem;">
+    Self-hosted UPI detection using Gmail IMAP credit alerts. Zero gateway fees.
+  </p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="upi-alert upi-alert--{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <form method="POST" action="{{ url_for('upi_admin.settings') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div style="margin-bottom:1rem;padding:12px;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;">
+      <label style="display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;">
+        <input type="checkbox" name="is_enabled" {% if setting.is_enabled %}checked{% endif %} style="width:18px;height:18px;">
+        Enable UPI Auto-Verify &amp; show "Pay Now" on Student Fees page
+      </label>
+    </div>
+
+    <div style="margin-bottom:1rem;">
+      <label for="upi_id" style="display:block;font-weight:600;margin-bottom:4px;">UPI ID (VPA)</label>
+      <input id="upi_id" name="upi_id" type="text" class="upi-input" value="{{ setting.upi_id }}" placeholder="schoolfees@okaxis">
+    </div>
+
+    <div style="margin-bottom:1rem;">
+      <label for="payee_name" style="display:block;font-weight:600;margin-bottom:4px;">Payee Name</label>
+      <input id="payee_name" name="payee_name" type="text" class="upi-input" value="{{ setting.payee_name }}" placeholder="VidyaSetu School">
+    </div>
+
+    <div style="margin-bottom:1rem;">
+      <label for="imap_email" style="display:block;font-weight:600;margin-bottom:4px;">Gmail IMAP Email</label>
+      <input id="imap_email" name="imap_email" type="email" class="upi-input" value="{{ setting.imap_email }}" placeholder="alerts@gmail.com">
+    </div>
+
+    <div style="margin-bottom:1.25rem;">
+      <label for="imap_app_password" style="display:block;font-weight:600;margin-bottom:4px;">Gmail App Password</label>
+      <input id="imap_app_password" name="imap_app_password" type="password" class="upi-input" autocomplete="new-password"
+             placeholder="{% if setting.has_app_password %}•••••••••••••••• (saved — leave blank to keep){% else %}Enter 16-character Gmail App Password{% endif %}">
+      <small style="color:#64748b;display:block;margin-top:4px;">
+        Stored encrypted (Fernet). Never shown in plain text.
+        Status: <strong>{% if setting.has_app_password %}Configured{% else %}Not set{% endif %}</strong>
+      </small>
+    </div>
+
+    <div style="display:flex;gap:12px;align-items:center;">
+      <button type="submit" class="upi-btn upi-btn--primary">Save Settings</button>
+      <a href="{{ url_for('upi_admin.payments') }}" style="color:#0f766e;font-weight:600;text-decoration:none;">
+        Review Payments →
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

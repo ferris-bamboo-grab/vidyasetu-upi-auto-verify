@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}UPI Payments — Admin — VidyaSetu{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='upi.css') }}">
+<div class="upi-card upi-card--wide">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:1rem;">
+    <h1 style="margin:0;font-size:1.5rem;">UPI Payments</h1>
+    <a href="{{ url_for('upi_admin.settings') }}" class="upi-btn upi-btn--dark">Settings</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="upi-alert upi-alert--{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="upi-tabs">
+    {% for tab, label in [('ALL', 'All'), ('PENDING', 'Pending'), ('PAID', 'Paid'), ('LATE_PAID', 'Late Review'), ('FAILED', 'Failed / Expired')] %}
+      <a href="{{ url_for('upi_admin.payments', status=tab, q=query_text) }}"
+         class="upi-tab {% if status_filter == tab %}upi-tab--active{% endif %}">
+        {{ label }} ({{ counts.get(tab, 0) }})
+      </a>
+    {% endfor %}
+  </div>
+
+  <form method="GET" action="{{ url_for('upi_admin.payments') }}" style="display:flex;gap:8px;margin-bottom:1rem;">
+    <input type="hidden" name="status" value="{{ status_filter }}">
+    <input type="text" name="q" value="{{ query_text }}" class="upi-input"
+           placeholder="Search order ID, invoice, student name/ID, or UTR...">
+    <button type="submit" class="upi-btn upi-btn--dark">Search</button>
+  </form>
+
+  <div class="upi-table-wrap">
+    <table class="upi-table">
+      <thead>
+        <tr>
+          <th>Order / Invoice</th>
+          <th>Student</th>
+          <th>Amount</th>
+          <th>UTR</th>
+          <th>Status</th>
+          <th>Time (UTC)</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td>
+            <a href="{{ url_for('upi_admin.payment_detail', order_id=o.id) }}" style="font-weight:700;color:#0f766e;text-decoration:none;">
+              {{ o.id }}
+            </a><br>
+            <small style="color:#64748b;">{{ o.invoice_id }}</small>
+          </td>
+          <td>{{ o.student_name or o.student_id }}<br><small style="color:#64748b;">{{ o.student_id }}</small></td>
+          <td><strong>₹{{ o.unique_amount }}</strong><br><small style="color:#64748b;">Base ₹{{ o.base_amount }}</small></td>
+          <td style="font-family:monospace;">{{ o.utr or '—' }}</td>
+          <td>{% set status = o.status %}{% include "partials/badge.html" %}</td>
+          <td style="white-space:nowrap;"><small>{{ (o.created_at or '')[:19].replace('T', ' ') }}</small></td>
+          <td style="white-space:nowrap;">
+            {% if o.status == 'LATE_PAID' %}
+              <form method="POST" action="{{ url_for('upi_admin.approve_payment', order_id=o.id) }}" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="upi-btn upi-btn--approve" style="padding:6px 10px;">Approve</button>
+              </form>
+              <form method="POST" action="{{ url_for('upi_admin.reject_payment', order_id=o.id) }}" style="display:inline;margin-left:4px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="upi-btn upi-btn--danger" style="padding:6px 10px;">Reject</button>
+              </form>
+            {% else %}
+              <a href="{{ url_for('upi_admin.payment_detail', order_id=o.id) }}" style="color:#475569;font-size:0.85rem;">Details</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center;padding:2rem;color:#64748b;">No payments found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
