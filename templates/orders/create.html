@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Create UPI Payment — UPI Auto-Verify{% endblock %}
+
+{% block content %}
+<div class="card card-sm">
+  <h1>Pay via UPI</h1>
+  {% if not enabled %}
+    <div class="alert alert-warning">
+      UPI payments are currently turned off by the administrator.
+    </div>
+  {% else %}
+    <form method="POST" action="{{ url_for('orders.create') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field">
+        <label for="reference_id">Invoice / Reference ID</label>
+        <input id="reference_id" name="reference_id" type="text" required placeholder="INV-2026-001">
+      </div>
+      <div class="field">
+        <label for="payer_name">Payer Name</label>
+        <input id="payer_name" name="payer_name" type="text" required placeholder="Aarav Sharma">
+      </div>
+      <div class="field">
+        <label for="payer_contact">Email or Phone (optional)</label>
+        <input id="payer_contact" name="payer_contact" type="text" placeholder="aarav@example.com">
+      </div>
+      <div class="field">
+        <label for="amount">Amount (INR)</label>
+        <input id="amount" name="amount" type="number" step="0.01" min="1" required placeholder="500.00">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Generate UPI QR</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
