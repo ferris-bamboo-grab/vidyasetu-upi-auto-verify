@@ -1,0 +1,153 @@
+/* VidyaSetu UPI Auto-Verify Feature Styles */
+.upi-card {
+  max-width: 520px;
+  margin: 1.5rem auto;
+  padding: 1.5rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+.upi-card--wide {
+  max-width: 1120px;
+}
+.upi-amount-box {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+.upi-amount-value {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+.upi-qr-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0;
+}
+.upi-qr-img {
+  width: min(300px, 82vw);
+  height: min(300px, 82vw);
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+.upi-btn {
+  display: inline-block;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+.upi-btn--primary {
+  background: #0f766e;
+  color: #fff;
+}
+.upi-btn--dark {
+  background: #0f172a;
+  color: #fff;
+}
+.upi-btn--danger {
+  background: #b91c1c;
+  color: #fff;
+}
+.upi-btn--approve {
+  background: #15803d;
+  color: #fff;
+}
+.upi-btn--block {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 1.05rem;
+  padding: 14px;
+}
+.upi-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+.upi-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f172a;
+  background: #e2e8f0;
+}
+.upi-badge--paid { background: #dcfce7; color: #14532d; }
+.upi-badge--pending { background: #e0f2fe; color: #0c4a6e; }
+.upi-badge--late_paid { background: #fef3c7; color: #78350f; }
+.upi-badge--expired,
+.upi-badge--failed,
+.upi-badge--rejected { background: #fee2e2; color: #7f1d1d; }
+.upi-countdown {
+  text-align: center;
+  font-weight: 700;
+  color: #b45309;
+  margin: 0.5rem 0 1rem;
+}
+.upi-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.upi-tab {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.upi-tab--active {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #fff;
+}
+.upi-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+.upi-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.upi-table th, .upi-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  text-align: left;
+  vertical-align: middle;
+}
+.upi-table th {
+  background: #f8fafc;
+}
+.upi-alert {
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  color: #0f172a;
+  background: #e0f2fe;
+}
+.upi-alert--success { background: #dcfce7; }
+.upi-alert--danger { background: #fee2e2; }
+.upi-alert--warning { background: #fef9c3; }
