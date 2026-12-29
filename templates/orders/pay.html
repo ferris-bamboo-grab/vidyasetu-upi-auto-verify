@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Pay ₹{{ order.unique_amount }} — UPI Auto-Verify{% endblock %}
+
+{% block content %}
+<div id="upi-tracker"
+     class="card card-sm center"
+     data-expires-at="{{ order.expires_at }}"
+     data-status-url="{{ url_for('orders.status_json', order_id=order.id) }}"
+     data-receipt-url="{{ url_for('orders.receipt', order_id=order.id) }}">
+  <h1>Scan &amp; Pay</h1>
+  <p class="muted">Order <strong>{{ order.id }}</strong> · Ref <strong>{{ order.reference_id }}</strong></p>
+
+  {% if order.status == 'PENDING' %}
+    <div class="amount-box">
+      <div class="amount-label">PAY EXACT AMOUNT</div>
+      <div class="amount-value">₹{{ order.unique_amount }}</div>
+      <small class="muted">Base ₹{{ order.base_amount }} · Do not edit paise</small>
+    </div>
+
+    <div class="qr-wrap">
+      <img class="qr-img" src="{{ url_for('orders.qr', order_id=order.id) }}" alt="UPI QR">
+    </div>
+
+    <p id="upi-countdown" class="countdown">Expires in 15:00</p>
+
+    <a class="btn btn-primary btn-block" href="{{ order.upi_uri }}">Open UPI App to Pay ₹{{ order.unique_amount }}</a>
+
+    <div class="btn-row">
+      {% if upi_id %}
+        <button type="button" class="btn btn-dark" data-copy="{{ upi_id }}">Copy UPI ID</button>
+      {% endif %}
+      <button type="button" class="btn btn-dark" data-copy="{{ order.unique_amount }}">Copy Exact Amount</button>
+    </div>
+
+    <hr class="sep">
+
+    <form method="POST" action="{{ url_for('orders.utr', order_id=order.id) }}" class="left">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="utr">Already paid? Optional UTR / Reference No.</label>
+      <div class="inline-form">
+        <input id="utr" name="utr" type="text" required pattern="[A-Za-z0-9]{10,22}" placeholder="12-digit UTR">
+        <button type="submit" class="btn btn-dark">Verify</button>
+      </div>
+    </form>
+
+    <script src="{{ url_for('static', filename='js/pay.js') }}"></script>
+  {% else %}
+    <p><span class="badge badge-{{ order.status|lower }}">{{ order.status }}</span></p>
+    <p class="muted">{{ order.failure_reason or 'This order is no longer active.' }}</p>
+    <a class="btn btn-dark" href="{{ url_for('orders.home') }}">Create New Order</a>
+  {% endif %}
+</div>
+{% endblock %}
